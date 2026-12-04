@@ -377,49 +377,59 @@ char * html_encode(char *string)
 	return result;
 }
 
-char * strrep(char *string, const char *search, const char *replace)
+char *strrep(char *string, const char *search, const char *replace)
 {
-	int length = 0;
-	int offset = 0;
+	char *f = NULL; // the found search
+	char *s = NULL; // the string starting pointer
+	char *r = NULL; // the result string
 	int replace_length = strlen(replace);
+	int result_length = 0;
+	int result_offset = 0;
+	int search_found = 0;
 	int search_length = strlen(search);
 	int string_length = strlen(string);
-	char *p = NULL;
-	char *result = NULL;
-	char *work_buffer = NULL;
-	int occurs = 0;
-	for (p = string; (p = strstr(p, search)) != NULL; p += search_length, occurs++);
-	int result_length = string_length - (search_length * occurs) + (replace_length * occurs);
-	result = malloc(result_length + string_length);
-	if (result == NULL) 
-	{
-		dprintf(2, "Failed to allocate %d bytes of memory for result.\n", result_length);
-		exit(EXIT_FAILURE);
-	}
-	
-	work_buffer = malloc(string_length + 1);
-	if (work_buffer == NULL) 
-	{
-		dprintf(2, "Failed to allocate %d bytes of memory for work_buffer.\n", string_length);
-		exit(EXIT_FAILURE);
-	}
-	
-	strcpy(work_buffer, string);
-	while ((p = strstr(work_buffer, search)) != NULL) {
-		length = p - work_buffer;
-		strncpy(result + offset, work_buffer, length);
-		*(result + offset + length) = '\0';
-		offset += length;
-		strcpy(result + offset, replace);
-		*(result + offset + result_length) = '\0';
-		offset += replace_length;
-		strcpy(work_buffer, p + search_length);
-	}
-	strcpy(result + offset, work_buffer);
-	free(work_buffer);
-	work_buffer = NULL;
+	int string_offset = 0;
 
-	return result;
+	s = string;
+	if (search_length > 0)
+	{
+		while ((f = strstr(s, search)) != NULL)
+		{
+			search_found++;
+			string_offset = (f - s) + search_length;
+			s += string_offset;
+		}
+	}
+	if (search_found > 0)
+	{
+		result_length = string_length + (search_found * replace_length) - (search_found * search_length); 
+		r = malloc(result_length + 1);
+		if (r == NULL) 
+		{
+			dprintf(2, "Failed to allocate %d bytes of memory for result.\n", result_length);
+			exit(EXIT_FAILURE);
+		}
+		memset(r, '\0', result_length);
+
+		s = string;
+		while ((f = strstr(s, search)) != NULL)
+		{
+			strncpy(r + result_offset, s, (f - s));
+			strncpy(r + result_offset + (f - s), replace, replace_length);
+			result_offset = result_offset + (f - s) + replace_length;
+			string_offset = (f - s) + search_length;
+			s += string_offset;
+			string_length = strlen(s);
+		}
+		strncpy(r + result_offset, s, string_length);
+	}
+	else
+	{
+		r = malloc(string_length + 1);
+		strcpy(r, string);
+	}
+
+	return r;
 }
 
 char * url_decode(char *string)

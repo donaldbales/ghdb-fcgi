@@ -29,3 +29,5 @@ test_edit
 
 # Test delete
 test_delete
+
+grep 500 *.head
