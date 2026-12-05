@@ -12,7 +12,7 @@
 #include "ghdb-cgi-bin.h"
 
 /*
-gcc update.c -o update.fcgi -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 update.fcgi
+gcc update.c -o update.fcgi -Wall -Wextra -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 update.fcgi
 
 cat Apple.update | env CONTENT_LENGTH=`stat -c %s Apple.update` ./update.fcgi
 
@@ -28,7 +28,7 @@ int main(int argc, char const *argv[])
 
 	char **values = NULL;
 	int field_index = 0;
-	int values_index = 0;
+	//int values_index = 0;
 	int values_length = 0;
 	char *temp = NULL;
 

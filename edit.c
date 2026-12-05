@@ -12,7 +12,7 @@
 #include "ghdb-cgi-bin.h"
 
 /*
-gcc edit.c -o edit.fcgi -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 edit.fcgi
+gcc edit.c -o edit.fcgi -Wall -Wextra -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 edit.fcgi
 
 cat Apple.edit | env CONTENT_LENGTH=`stat -c %s Apple.edit` ./edit.fcgi
 
@@ -35,7 +35,7 @@ int main(int argc, char const *argv[])
 	char *order = " order by 1";
 	char *sql = NULL;
 	int order_length = strlen(order);
-	int select_length = strlen(ghdb_select);
+	//int select_length = strlen(ghdb_select);
 	int where_length = 0;
 
 	MYSQL *mysql = NULL;
@@ -59,7 +59,7 @@ int main(int argc, char const *argv[])
 	char *pointer = NULL;
 	char *temp_buffer = NULL;
 
-	int alt = 0;
+	//int alt = 0;
 
 	int n = 0;
 

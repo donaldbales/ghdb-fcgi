@@ -525,7 +525,7 @@ char * get_asset(char *file_name)
 	struct stat file_status;
 
 	char *file_buffer= NULL;
-	char *pointer = NULL;
+	//char *pointer = NULL;
 	FILE *file_pointer = NULL;
 	size_t bytes_read = 0;
 
@@ -546,7 +546,7 @@ char * get_asset(char *file_name)
 	{
 		bytes_read = fread(file_buffer, 1, file_status.st_size, file_pointer);
 		//if (debug > 1) dprintf(2, "bytes_read=%lu\n", bytes_read);
-		if (bytes_read != file_status.st_size)
+		if (bytes_read != (size_t)file_status.st_size)
 		{
 			dprintf(2, "Didn't read the whole file.\n");
 			exit(EXIT_FAILURE);
@@ -576,8 +576,8 @@ MYSQL * get_mysql_connection()
 	char *mysql_host;
 	char *mysql_pwd;
 	char *mysql_db;
-	char *sql;
-	int rc = 0;
+	//char *sql;
+	//int rc = 0;
 	MYSQL *mysql = NULL;
 
 	// allocate for max sizes

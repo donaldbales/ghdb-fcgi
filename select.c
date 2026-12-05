@@ -20,7 +20,7 @@ cat Empty.select | env CONTENT_LENGTH=`stat -c %s Empty.select` ./select.fcgi
 2026-11-19: Fixed. sudo pmap -x 269398 | grep -e Address -e total, no memory leaks.
 */
 
-void static handle_sigint(int sig) {
+static void handle_sigint(int sig) {
 	dprintf(2, "select: handle_sigint(): sig=%d\n", sig);
 	fsync(2);
 	sleep(3);
@@ -46,7 +46,7 @@ int main(int argc, char const *argv[])
 	char *order = " order by 1";
 	char *sql = NULL;
 	int order_length = strlen(order);
-	int select_length = strlen(ghdb_select);
+	//int select_length = strlen(ghdb_select);
 	int where_length = 0;
 
 	MYSQL *mysql = NULL;

@@ -12,7 +12,7 @@
 #include "ghdb-cgi-bin.h"
 
 /*
-gcc insert.c -o insert.fcgi -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 insert.fcgi
+gcc insert.c -o insert.fcgi -Wall -Wextra -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 insert.fcgi
 
 cat Apple.txt | env CONTENT_LENGTH=`stat -c %s Apple.txt` ./insert.fcgi
 
@@ -28,11 +28,11 @@ int main(int argc, char const *argv[])
 
 	char **values = NULL;
 	int field_index = 0;
-	int values_index = 0;
+	//int values_index = 0;
 	int values_length = 0;
 	char *temp = NULL;
 
-	long unsigned lengths[NUM_FIELDS];
+	//long unsigned lengths[NUM_FIELDS];
 
 	MYSQL *mysql = NULL;
 	MYSQL_STMT *stmt = NULL;
@@ -152,7 +152,7 @@ int main(int argc, char const *argv[])
 				exit(EXIT_FAILURE);
 			}
 			*(bind_param_length) = strlen(*(values + i));
-			lengths[i] = *(bind_param_length);
+			//lengths[i] = *(bind_param_length);
 
 			bind_param_is_null = malloc(sizeof(int));
 			if (bind_param_is_null == NULL)
@@ -195,7 +195,7 @@ int main(int argc, char const *argv[])
 		/*
 			Clean up dynamically allocated memory
 		*/
-		if (bind_params != NULL)
+		if (bind_params != NULL) // Always true since I'm using an array in this program
 		{
 			for (i = NUM_FIELDS - 1; i  > -1; i--)
 			{
