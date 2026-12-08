@@ -298,7 +298,7 @@ char *ghdb_update =
 		"pollination_secondary = ? "
 	"where plant_name = ?";
 
-char * html_encode(char *string)
+static char *html_encode(char *string)
 {
 	int string_length = strlen(string);
 	char c;
@@ -377,18 +377,18 @@ char * html_encode(char *string)
 	return result;
 }
 
-char *strrep(char *string, const char *search, const char *replace)
+static char *strrep(char *string, const char *search, const char *replace)
 {
-	char *f = NULL; // the found search
-	char *s = NULL; // the string starting pointer
-	char *r = NULL; // the result string
+	const char *f; // the found search
+	char *s; // the string starting pointer
+	char *r; // the result string
 	int replace_length = strlen(replace);
-	int result_length = 0;
+	int result_length;
 	int result_offset = 0;
 	int search_found = 0;
 	int search_length = strlen(search);
 	int string_length = strlen(string);
-	int string_offset = 0;
+	int string_offset;
 
 	s = string;
 	if (search_length > 0)
@@ -422,6 +422,7 @@ char *strrep(char *string, const char *search, const char *replace)
 			string_length = strlen(s);
 		}
 		strncpy(r + result_offset, s, string_length);
+		*(r + (result_offset + string_length)) = '\0';
 	}
 	else
 	{
@@ -432,7 +433,7 @@ char *strrep(char *string, const char *search, const char *replace)
 	return r;
 }
 
-char * url_decode(char *string)
+static char *url_decode(char *string)
 {
 	int string_length = strlen(string);
 	char c;
@@ -518,7 +519,7 @@ char * url_decode(char *string)
 	return result;
 }
 
-char * get_asset(char *file_name)
+static char *get_asset(const char *file_name)
 {
 	int i = 0;
 
@@ -527,7 +528,7 @@ char * get_asset(char *file_name)
 	char *file_buffer= NULL;
 	//char *pointer = NULL;
 	FILE *file_pointer = NULL;
-	size_t bytes_read = 0;
+	size_t bytes_read;
 
 	i = stat(file_name, &file_status);
 	if (i == 0) 
@@ -551,13 +552,13 @@ char * get_asset(char *file_name)
 			dprintf(2, "Didn't read the whole file.\n");
 			exit(EXIT_FAILURE);
 		}
+		fclose(file_pointer);
 	}
-	fclose(file_pointer);
 
 	return file_buffer;
 }
 
-int get_field_index(char *name)
+static int get_field_index(const char *name)
 {
 	for (int i = 0; i < NUM_FIELDS; i++)
 	{
@@ -570,7 +571,7 @@ int get_field_index(char *name)
 	return -1;
 }
 
-MYSQL * get_mysql_connection()
+static MYSQL *get_mysql_connection()
 {
 	char *mysql_user;
 	char *mysql_host;
@@ -631,18 +632,18 @@ MYSQL * get_mysql_connection()
 /*
 	Get the POST key value pairs
 */
-struct KEY_VALUE * get_post_data(int *key_values_length)
+static struct KEY_VALUE *get_post_data(int *key_values_length)
 {
-	char *buffer = NULL;
+	char *buffer;
 	char *content_length_string = NULL;
-	char *token = NULL;
-	char *key = NULL;
-	char *value = NULL;
+	char *token;
+	const char *key;
+	const char *value;
 	int buffer_length;
-	int content_length = 0;
+	int content_length;
 	int key_values_found = 0;
-	int key_values_index = 0;
-	int i = 0;
+	int key_values_index;
+	int i;
 	struct KEY_VALUE *key_values = NULL;
 
 	content_length_string = getenv("CONTENT_LENGTH");
@@ -661,11 +662,11 @@ struct KEY_VALUE * get_post_data(int *key_values_length)
 			}
 
 			if (debug) dprintf(2, "get_post_data(): stdin=%p\n", stdin);
-			if (content_length > 0)
-			{
-				fgets(buffer, content_length + 1, stdin);
+			//if (content_length > 0)
+			//{
+			fgets(buffer, content_length + 1, stdin);
 				//dprintf(2, "get_post_data(): buffer=\"%s\"\n", buffer);
-			}
+			//}
 
 			buffer_length = strlen(buffer);
 			if (buffer_length > 0)

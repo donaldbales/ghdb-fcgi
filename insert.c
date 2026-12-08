@@ -17,22 +17,21 @@ gcc insert.c -o insert.fcgi -Wall -Wextra -I /usr/include -l:libfcgi.so -I /usr/
 cat Apple.txt | env CONTENT_LENGTH=`stat -c %s Apple.txt` ./insert.fcgi
 
 2026-11-18: Fixed. sudo pmap -x 262329 | grep -e Address -e total, no memory leaks.
+
+clear && cppcheck --enable=all --force --suppress=variableScope --suppress=missingIncludeSystem --suppress=*:*\/usr/include/stdlib.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdlib-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/byteswap.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/uintn-identity.h -I /usr/include -I /usr/include/linux -I /usr/include/mysql -I /usr/lib/gcc/aarch64-linux-gnu/13/include -I /usr/include/aarch64-linux-gnu/ --checkers-report=checker_report.txt insert.c
 */
 
 int main(int argc, char const *argv[])
 {
-	int i = 0;
+	int i;
 
-	int key_values_length = 0;
+	int key_values_length;
 	struct KEY_VALUE *key_values = NULL;
 
 	char **values = NULL;
-	int field_index = 0;
-	//int values_index = 0;
-	int values_length = 0;
+	int field_index;
+	int values_length;
 	char *temp = NULL;
-
-	//long unsigned lengths[NUM_FIELDS];
 
 	MYSQL *mysql = NULL;
 	MYSQL_STMT *stmt = NULL;
@@ -42,7 +41,7 @@ int main(int argc, char const *argv[])
 	char *bind_param_buffer = NULL;
 	long unsigned *bind_param_length = NULL;
 
-	uint64_t affected_rows = 0;
+	unsigned long long affected_rows;
 
 	int n = 0;
 
@@ -69,7 +68,7 @@ int main(int argc, char const *argv[])
 	if (debug > 0) dprintf(2, "New prepared statement: %p\n", stmt);
 
 	if (debug > 0) dprintf(2, "Prepare the statement.\n");
-	i = mysql_stmt_prepare(stmt, ghdb_insert, strlen(ghdb_insert));
+	(void) mysql_stmt_prepare(stmt, ghdb_insert, strlen(ghdb_insert));
 	if (mysql_stmt_errno(stmt) != 0)
 	{
 		dprintf(2, "%s\n", mysql_stmt_error(stmt));
@@ -131,7 +130,13 @@ int main(int argc, char const *argv[])
 				} 
 			}
 		}
-		
+		else
+		{
+			fprintf(stderr, "Nothing specified to insert.\n");
+			printf("Status: 400 Bad Request\n\n");
+			exit(EXIT_SUCCESS);
+		}
+
 		if (debug > 0) fprintf(stderr, "Build the bind variable.\n");
 		if (debug > 0) fprintf(stderr, "Set the bind array to zeroes.\n");
 		for (i = 0; i < NUM_FIELDS; i++)
@@ -152,7 +157,6 @@ int main(int argc, char const *argv[])
 				exit(EXIT_FAILURE);
 			}
 			*(bind_param_length) = strlen(*(values + i));
-			//lengths[i] = *(bind_param_length);
 
 			bind_param_is_null = malloc(sizeof(int));
 			if (bind_param_is_null == NULL)
@@ -195,14 +199,11 @@ int main(int argc, char const *argv[])
 		/*
 			Clean up dynamically allocated memory
 		*/
-		if (bind_params != NULL) // Always true since I'm using an array in this program
+		for (i = NUM_FIELDS - 1; i  > -1; i--)
 		{
-			for (i = NUM_FIELDS - 1; i  > -1; i--)
-			{
-				free((bind_params + i)->buffer);
-				free((bind_params + i)->is_null);
-				free((bind_params + i)->length); // same address as (bind_params + i)
-			}
+			free((bind_params + i)->buffer);
+			free((bind_params + i)->is_null);
+			free((bind_params + i)->length); // same address as (bind_params + i)
 		}
 
 		if (values != NULL)

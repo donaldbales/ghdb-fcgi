@@ -17,26 +17,27 @@ gcc edit.c -o edit.fcgi -Wall -Wextra -I /usr/include -l:libfcgi.so -I /usr/incl
 cat Apple.edit | env CONTENT_LENGTH=`stat -c %s Apple.edit` ./edit.fcgi
 
 2026-11-19: Fixed. sudo pmap -x 267965 | grep -e Address -e total, no memory leaks.
+
+clear && cppcheck --enable=all --force --suppress=variableScope --suppress=missingIncludeSystem --suppress=*:*\/usr/include/stdlib.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdlib-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/byteswap.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/uintn-identity.h -I /usr/include -I /usr/include/linux -I /usr/include/mysql -I /usr/lib/gcc/aarch64-linux-gnu/13/include -I /usr/include/aarch64-linux-gnu/ --checkers-report=checker_report.txt edit.c
 */
 
 int main(int argc, char const *argv[])
 {
-	int i = 0;
+	int i;
 
-	int key_values_length = 0;
+	int key_values_length;
 	struct KEY_VALUE *key_values = NULL;
 
 	char **values = NULL;
-	int field_index = 0;
-	int values_index = 0;
-	int values_length = 0;
+	int field_index;
+	int values_index;
+	int values_length;
 	char *temp = NULL;
 
 	char *order = " order by 1";
 	char *sql = NULL;
 	int order_length = strlen(order);
-	//int select_length = strlen(ghdb_select);
-	int where_length = 0;
+	int where_length;
 
 	MYSQL *mysql = NULL;
 	MYSQL_STMT *stmt = NULL;
@@ -45,7 +46,7 @@ int main(int argc, char const *argv[])
 	bool *bind_param_is_null = NULL;
 	char *bind_param_buffer = NULL;
 	long unsigned *bind_param_length = NULL;
-	int bind_params_index = 0;
+	int bind_params_index;
 	int bind_params_length = 0;
 
 	MYSQL_BIND *bind_results = NULL;
@@ -239,7 +240,7 @@ int main(int argc, char const *argv[])
 
 		if (debug > 0) fprintf(stderr, "Prepare the statement.\n");
 
-		i = mysql_stmt_prepare(stmt, sql, strlen(sql));
+		(void) mysql_stmt_prepare(stmt, sql, strlen(sql));
 		if (mysql_stmt_errno(stmt) != 0)
 		{
 			fprintf(stderr, "%s\n", mysql_stmt_error(stmt));
@@ -252,8 +253,12 @@ int main(int argc, char const *argv[])
 			if (bind_params == NULL)
 			{
 				fprintf(stderr, "Failed to allocate bind_params memory.\n");
+				exit(EXIT_FAILURE);
 			}
-			memset(bind_params, 0, sizeof(struct MYSQL_BIND) * values_length);
+			else
+			{
+				memset(bind_params, 0, sizeof(struct MYSQL_BIND) * values_length);
+			}
 			if (debug > 0) fprintf(stderr, "bind_params=%p\n", bind_params);
 			bind_params_index = -1;
 			bind_params_length = 0;
@@ -322,7 +327,7 @@ int main(int argc, char const *argv[])
 			Initialize the results memory
 		*/
 		if (debug > 0) fprintf(stderr, "Initialize the bind result arrays.\n");
-		bind_result_errors = (bool *)malloc(sizeof(bool *) * NUM_FIELDS);
+		bind_result_errors = (bool *)malloc(sizeof(bool) * NUM_FIELDS);
 		if (bind_result_errors == NULL)
 		{
 			fprintf(stderr, "Failed to allocate bind_result_errors memory.\n");
@@ -333,7 +338,7 @@ int main(int argc, char const *argv[])
 			*(bind_result_errors + i) = (bool) 0;
 		}
 
-		bind_result_is_nulls = (bool *)malloc(sizeof(bool *) * NUM_FIELDS);
+		bind_result_is_nulls = (bool *)malloc(sizeof(bool) * NUM_FIELDS);
 		if (bind_result_is_nulls == NULL)
 		{
 			fprintf(stderr, "Failed to allocate bind_result_is_nulls memory.\n");
@@ -361,7 +366,7 @@ int main(int argc, char const *argv[])
 			strcpy(*(bind_result_buffers + i), "");
 		}
 
-		bind_result_lengths = (unsigned long *)malloc(sizeof(unsigned long *) * NUM_FIELDS);
+		bind_result_lengths = (unsigned long *)malloc(sizeof(unsigned long) * NUM_FIELDS);
 		if (bind_result_lengths == NULL)
 		{
 			fprintf(stderr, "Failed to allocate bind_result_lengths memory.\n");
@@ -409,7 +414,6 @@ int main(int argc, char const *argv[])
 		if (debug > 0) fprintf(stderr, "\nFetch results\n");
 		i = mysql_stmt_fetch(stmt);
 
-		//if (i == 1 ...
 		if (mysql_stmt_errno(stmt) != 0)
 		{
 			fprintf(stderr, "%s\n", mysql_stmt_error(stmt));

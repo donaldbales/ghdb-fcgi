@@ -15,14 +15,16 @@
 gcc add.c -o add.fcgi -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 add.fcgi
 
 2026-11-18: sudo pmap -x 261560 | grep -e Address -e total, verified no memory leakage.
+
+clear && cppcheck --enable=all --force --suppress=variableScope --suppress=missingIncludeSystem --suppress=*:*\/usr/include/stdlib.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdlib-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/byteswap.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/uintn-identity.h -I /usr/include -I /usr/include/linux -I /usr/include/mysql -I /usr/lib/gcc/aarch64-linux-gnu/13/include -I /usr/include/aarch64-linux-gnu/ --checkers-report=checker_report.txt add.c
 */
 
 int main(int argc, char const *argv[])
 {
-	int i = 0;
+	int i;
 
-	char *file_buffer = NULL;
-	char *file_name = "/var/www/html/ghdbform.html";
+	const char *file_buffer = NULL;
+	const char *file_name = "/var/www/html/ghdbform.html";
 	char *pointer = NULL;
 	char *temp_buffer = NULL;
 

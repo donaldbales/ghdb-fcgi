@@ -32,22 +32,22 @@ int main(int argc, char const *argv[])
 	// Register the signal handler
 	signal(SIGINT, handle_sigint);
 
-	int i = 0;
+	int i;
 
-	int key_values_length = 0;
+	int key_values_length;
 	struct KEY_VALUE *key_values = NULL;
 
 	char **values = NULL;
-	int field_index = 0;
-	int values_index = 0;
-	int values_length = 0;
+	int field_index;
+	int values_index;
+	int values_length;
 	char *temp = NULL;
 
 	char *order = " order by 1";
 	char *sql = NULL;
 	int order_length = strlen(order);
 	//int select_length = strlen(ghdb_select);
-	int where_length = 0;
+	int where_length;
 
 	MYSQL *mysql = NULL;
 	MYSQL_STMT *stmt = NULL;
@@ -56,36 +56,24 @@ int main(int argc, char const *argv[])
 	bool *bind_param_is_null = NULL;
 	char *bind_param_buffer = NULL;
 	long unsigned *bind_param_length = NULL;
-	int bind_params_index = 0;
-	int bind_params_length = 0;
-/*
-	MYSQL_BIND bind_params[NUM_FIELDS];
-	bool bind_param_is_null[NUM_FIELDS];
-	char bind_param_buffer[NUM_FIELDS][2001];
-	long unsigned bind_param_length[NUM_FIELDS];
-	int bind_params_index = 0;
-*/
+	int bind_params_index;
+	int bind_params_length;
+
 	MYSQL_BIND *bind_results = NULL;
 	bool *bind_result_is_nulls = NULL;
 	char **bind_result_buffers = NULL;
 	unsigned long *bind_result_lengths = NULL;
 	bool *bind_result_errors = NULL;
-/*
-	MYSQL_BIND bind_results[NUM_FIELDS];
-	bool bind_result_is_nulls[NUM_FIELDS];
-	char bind_result_buffers[NUM_FIELDS][2001];
-	unsigned long bind_result_lengths[NUM_FIELDS];
-	bool bind_result_errors[NUM_FIELDS];
-*/
+
 	char *row = NULL;
-	int row_length = 0;
+	int row_length;
 
 	char *file_buffer = NULL;
 	char *file_name = "/var/www/html/ghdblist.html";
 	char *pointer = NULL;
 	char *temp_buffer = NULL;
 
-	int alt = 0;
+	int alt;
 
 	int n = 0;
 
@@ -147,10 +135,8 @@ int main(int argc, char const *argv[])
 			memset(values, '\0', sizeof(char *) * NUM_FIELDS);
 			for (i = 0; i < NUM_FIELDS; i++)
 			{
-				//values[i] = malloc(sizeof(char) * 2001);
 				*(values + i) = malloc(sizeof(char) * 2001);
 				if (*(values + i) == NULL)
-				//if (values[i] == NULL)
 				{
 					fprintf(stderr, "Failed to allocate value memory.\n");
 					fflush(stderr);
@@ -159,8 +145,6 @@ int main(int argc, char const *argv[])
 				}
 				memset(*(values + i), '\0', sizeof(char) * 2001);
 				strcpy(*(values + i), "");
-				//memset(values[i], 0, sizeof(char) * 2001);
-				//strcpy(values[i], "");
 			}
 			for (i = 0; i < key_values_length; i++)
 			{
@@ -171,7 +155,6 @@ int main(int argc, char const *argv[])
 					values_length++;
 					temp = url_decode((key_values + i)->value);
 					strcpy(*(values + field_index), temp);
-					//strcpy(values[field_index], temp);
 					free(temp); 
 					if (debug > 0) fprintf(stderr, "*(values + %d)=\"%s\"\n", field_index, *(values + field_index));
 				} 
@@ -371,26 +354,7 @@ int main(int argc, char const *argv[])
 					(bind_params + bind_params_index)->is_null = bind_param_is_null;
 				}
 			}
-/*
-		bind_params_index = -1;
-		if (where_length > 0)
-		{
-			//dprintf(2, "sizeof(MYSQL_BIND)=%ld\n", sizeof(MYSQL_BIND));
-			//dprintf(2, "sizeof(bind_params)=%ld\n", sizeof(bind_params));
-			memset(bind_params, '\0', sizeof(bind_params));
-			for (i = 0; i < NUM_FIELDS; i++)
-			{
-				strcpy(bind_param_buffer[i], values[i]);
-				bind_param_length[i] = strlen(values[i]);
-				bind_param_is_null[i] = bind_param_length[i] == 0 ? (bool)1 : (bool)0;
 
-				bind_params_index++;
-				bind_params[bind_params_index].buffer_type = fields[i].mst;
-				bind_params[bind_params_index].buffer = &bind_param_buffer[i];
-				bind_params[bind_params_index].length = &bind_param_length[i];
-				bind_params[bind_params_index].is_null = &bind_param_is_null[i];
-			}
-*/
 			if (debug > 0) fprintf(stderr, "Bind the parameters.\n");
 			mysql_stmt_bind_param(stmt, bind_params);
 			if (mysql_stmt_errno(stmt) != 0)
@@ -417,7 +381,7 @@ int main(int argc, char const *argv[])
 			Initialize the results memory
 		*/
 		if (debug > 0) fprintf(stderr, "Initialize the bind result arrays.\n");
-		bind_result_errors = malloc(sizeof(bool *) * NUM_FIELDS);
+		bind_result_errors = malloc(sizeof(bool) * NUM_FIELDS);
 		if (bind_result_errors == NULL)
 		{
 			fprintf(stderr, "Failed to allocate bind_result_errors memory.\n");
@@ -430,7 +394,7 @@ int main(int argc, char const *argv[])
 			*(bind_result_errors + i) = (bool) 0;
 		}
 
-		bind_result_is_nulls = malloc(sizeof(bool *) * NUM_FIELDS);
+		bind_result_is_nulls = malloc(sizeof(bool) * NUM_FIELDS);
 		if (bind_result_is_nulls == NULL)
 		{
 			fprintf(stderr, "Failed to allocate bind_result_is_nulls memory.\n");
@@ -464,7 +428,7 @@ int main(int argc, char const *argv[])
 			strcpy(*(bind_result_buffers + i), "");
 		}
 
-		bind_result_lengths = malloc(sizeof(unsigned long *) * NUM_FIELDS);
+		bind_result_lengths = malloc(sizeof(unsigned long) * NUM_FIELDS);
 		if (bind_result_lengths == NULL)
 		{
 			fprintf(stderr, "Failed to allocate bind_result_lengths memory.\n");
@@ -500,20 +464,6 @@ int main(int argc, char const *argv[])
 			(bind_results + i)->error = (bind_result_errors + i);
 			if (debug > 0) fprintf(stderr, "End of bind result structure for %s.\n", fields[i].n);
 		}
-
-		/*
-		for (i = 0; i < NUM_FIELDS; i++)
-		{
-			if (debug > 0) fprintf(stderr, "Initialize the bind_results structure for %s.\n", fields[i].n);
-			bind_results[i].buffer_type = fields[i].mst;
-			bind_results[i].buffer = &bind_result_buffers[i]; 
-			bind_results[i].buffer_length = 2001; 
-			bind_results[i].length = &bind_result_lengths[i];
-			bind_results[i].is_null = &bind_result_is_nulls[i];
-			bind_results[i].error = &bind_result_errors[i];
-			if (debug > 0) fprintf(stderr, "End of bind result structure for %s.\n", fields[i].n);
-		}
-		*/
 
 		if (debug > 0) fprintf(stderr, "Bind the parameters.\n");
 		mysql_stmt_bind_result(stmt, bind_results);
@@ -558,31 +508,45 @@ int main(int argc, char const *argv[])
 			}
 
 			row_length = strlen(row) + 700;
+			temp = row;
 			row = (char *)realloc(row, sizeof(char) * row_length);
 			if (row == NULL)
 			{
 				fprintf(stderr, "Failed to reallocate row memory.\n");
 				exit(EXIT_FAILURE);
 			}
+			if (row != temp)
+			{
+				free(temp);
+			}
+			temp = NULL;
 			strcat(row, "\t\t\t<tr");
 			if (alt % 2 == 0)
 			{
 				strcat(row, " style=\"background-color:LightGray;\"");
 			}
 			strcat(row, "><td align=\"left\" width\"260px\">");
-			strcat(row, bind_result_buffers[PLANT_NAME_FIELD]);
+			temp = html_encode(bind_result_buffers[PLANT_NAME_FIELD]);
+			strcat(row, temp);
+			free(temp);
 			strcat(row, "</td><td align=\"left\" width\"260px\">");
-			strcat(row, bind_result_is_nulls[LATIN_NAME_FIELD] ? "" : bind_result_buffers[LATIN_NAME_FIELD]);
+			temp = html_encode(bind_result_is_nulls[LATIN_NAME_FIELD] ? "" : bind_result_buffers[LATIN_NAME_FIELD]);
+			strcat(row, temp);
+			free(temp);
 			strcat(row, "</td><td align=\"right\" width=\"40px\">");
 			strcat(row, "<form action=\"/fcgi/delete.fcgi\" method=\"post\">");
 			strcat(row, "<input id=\"plant_name\" name=\"plant_name\" type=\"hidden\" value=\"");
-			strcat(row, bind_result_buffers[PLANT_NAME_FIELD]);
+			temp = html_encode(bind_result_buffers[PLANT_NAME_FIELD]);
+			strcat(row, temp);
+			free(temp);
 			strcat(row, "\">");
 			strcat(row, "<input type=\"submit\" value=\"Delete\"></form>");
 			strcat(row, "</td><td align=\"left\" width=\"40px\">");
 			strcat(row, "<form action=\"/fcgi/edit.fcgi\" method=\"post\">");
 			strcat(row, "<input id=\"plant_name\" name=\"plant_name\" type=\"hidden\" value=\"");
-			strcat(row, bind_result_buffers[PLANT_NAME_FIELD]);
+			temp = html_encode(bind_result_buffers[PLANT_NAME_FIELD]);
+			strcat(row, temp);
+			free(temp);
 			strcat(row, "\">");
 			strcat(row, "<input type=\"submit\" value=\"&nbsp;Edit&nbsp;&nbsp;\"></form>");
 			strcat(row, "</td></tr>\n");
@@ -677,7 +641,6 @@ int main(int argc, char const *argv[])
 			for (i = NUM_FIELDS - 1; i > -1; i--)
 			{
 				free(*(values + i)); // same address as (values + i)?
-//				free(values[i]);
 			}
 			free(values);
 			values = NULL;

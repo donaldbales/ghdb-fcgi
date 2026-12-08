@@ -17,19 +17,20 @@ gcc delete.c -o delete.fcgi -Wall -Wextra -I /usr/include -l:libfcgi.so -I /usr/
 cat Apple.delete | env CONTENT_LENGTH=`stat -c %s Apple.delete` ./delete.fcgi
 
 2026-11-18: sudo pmap -x 276796 | grep -e Address -e total, verified no memory leakage.
+
+clear && cppcheck --enable=all --force --suppress=variableScope --suppress=missingIncludeSystem --suppress=*:*\/usr/include/stdlib.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdlib-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/byteswap.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/uintn-identity.h -I /usr/include -I /usr/include/linux -I /usr/include/mysql -I /usr/lib/gcc/aarch64-linux-gnu/13/include -I /usr/include/aarch64-linux-gnu/ --checkers-report=checker_report.txt delete.c
 */
 
 int main(int argc, char const *argv[])
 {
-	int i = 0;
+	int i;
 
-	int key_values_length = 0;
+	int key_values_length;
 	struct KEY_VALUE *key_values = NULL;
 
 	char **values = NULL;
-	int field_index = 0;
-	//int values_index = 0;
-	int values_length = 0;
+	int field_index;
+	int values_length;
 	char *temp = NULL;
 
 	MYSQL *mysql = NULL;
@@ -39,10 +40,10 @@ int main(int argc, char const *argv[])
 	bool *bind_param_is_null = NULL;
 	char *bind_param_buffer = NULL;
 	long unsigned *bind_param_length = NULL;
-	int bind_params_index = 0;
-	int bind_params_length = 0;
+	int bind_params_index;
+	int bind_params_length;
 
-	uint64_t affected_rows = 0;
+	unsigned long long affected_rows;
 
 	int n = 0;
 
@@ -70,7 +71,7 @@ int main(int argc, char const *argv[])
 	if (debug > 0) dprintf(2, "New prepared statement: %p\n", stmt);
 
 	if (debug > 0) dprintf(2, "Prepare the statement.\n");
-	i = mysql_stmt_prepare(stmt, ghdb_delete, strlen(ghdb_delete));
+	(void) mysql_stmt_prepare(stmt, ghdb_delete, strlen(ghdb_delete));
 	if (mysql_stmt_errno(stmt) != 0)
 	{
 		dprintf(2, "%s\n", mysql_stmt_error(stmt));
@@ -131,6 +132,12 @@ int main(int argc, char const *argv[])
 					if (debug > 0) fprintf(stderr, "*(values + %d)=\"%s\"\n", field_index, *(values + field_index));
 				} 
 			}
+		}
+		else
+		{
+			fprintf(stderr, "Nothing specified to delete.\n");
+			printf("Status: 400 Bad Request\n\n");
+			exit(EXIT_SUCCESS);
 		}
 
 		if (debug > 0) fprintf(stderr, "Build the bind_param variable.\n");
@@ -203,7 +210,7 @@ int main(int argc, char const *argv[])
 		}
 
 		affected_rows = mysql_stmt_affected_rows(stmt);
-		if (debug > 0) fprintf(stderr, "%ld row deleted.\n", affected_rows);
+		if (debug > 0) fprintf(stderr, "%llu row deleted.\n", affected_rows);
 
 		printf("Status: 303 See other\n");
 		printf("Location: /fcgi/select.fcgi\n\n");
@@ -216,26 +223,20 @@ int main(int argc, char const *argv[])
 		/*
 			Clean up dynamically allocated memory
 		*/
-		if (bind_params != NULL)
+		for (i = bind_params_length - 1; i  > -1; i--)
 		{
-			for (i = bind_params_length - 1; i  > -1; i--)
-			{
-				free((bind_params + i)->buffer);
-				free((bind_params + i)->is_null);
-				free((bind_params + i)->length); // same address as (bind_params + i)
-			}
-			bind_params = NULL;
+			free((bind_params + i)->buffer);
+			free((bind_params + i)->is_null);
+			free((bind_params + i)->length); // same address as (bind_params + i)
 		}
+		bind_params = NULL;
 
-		if (values != NULL)
+		for (i = NUM_FIELDS - 1; i > -1; i--)
 		{
-			for (i = NUM_FIELDS - 1; i > -1; i--)
-			{
-				free(*(values + i));
-			}
-			free(values);
-			values = NULL;
+			free(*(values + i));
 		}
+		free(values);
+		values = NULL;
 
 		if (key_values != NULL)
 		{

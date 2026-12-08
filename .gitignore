@@ -3,6 +3,7 @@
 *.fcgi
 *.body
 *.head
+checker_report.txt
 
 # Prerequisites
 *.d
