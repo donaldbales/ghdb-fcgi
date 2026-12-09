@@ -12,12 +12,14 @@
 #include "mysql.h"
 #include "ghdb-cgi-bin.h"
 /*
-gcc select.c -o select.fcgi -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 select.fcgi
+gcc select.c -o select.fcgi -Wall -Wextra -Wno-unused-function -Wno-unused-parameter -I /usr/include -l:libfcgi.so -I /usr/include/mysql -l mysqlclient && chmod 755 select.fcgi
 
 cat Apple.select | env CONTENT_LENGTH=`stat -c %s Apple.select` ./select.fcgi
 cat Empty.select | env CONTENT_LENGTH=`stat -c %s Empty.select` ./select.fcgi
 
 2026-11-19: Fixed. sudo pmap -x 269398 | grep -e Address -e total, no memory leaks.
+
+clear && cppcheck --enable=all --force --suppress=variableScope --suppress=missingIncludeSystem --suppress=*:*\/usr/include/stdlib.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdlib-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio-ldbl.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/stdio.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/byteswap.h --suppress=*:*\/usr/include/aarch64-linux-gnu/bits/uintn-identity.h -I /usr/include -I /usr/include/linux -I /usr/include/mysql -I /usr/lib/gcc/aarch64-linux-gnu/13/include -I /usr/include/aarch64-linux-gnu/ --checkers-report=checker_report.txt --max-ctu-depth=3 select.c
 */
 
 static void handle_sigint(int sig) {
@@ -41,12 +43,11 @@ int main(int argc, char const *argv[])
 	int field_index;
 	int values_index;
 	int values_length;
-	char *temp = NULL;
+	char *temp;
 
 	char *order = " order by 1";
 	char *sql = NULL;
 	int order_length = strlen(order);
-	//int select_length = strlen(ghdb_select);
 	int where_length;
 
 	MYSQL *mysql = NULL;
@@ -494,7 +495,6 @@ int main(int argc, char const *argv[])
 			if (debug > 0) fprintf(stderr, "\nFetch results\n");
 			i = mysql_stmt_fetch(stmt);
 
-			//if (i == 1 ...
 			if (mysql_stmt_errno(stmt) != 0)
 			{
 				fprintf(stderr, "%s\n", mysql_stmt_error(stmt));
