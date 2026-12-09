@@ -69,8 +69,8 @@ int main(int argc, char const *argv[])
 	char *row = NULL;
 	int row_length;
 
-	char *file_buffer = NULL;
-	char *file_name = "/var/www/html/ghdblist.html";
+	const char *file_buffer = NULL;
+	const char *file_name = "/var/www/html/ghdblist.html";
 	char *pointer = NULL;
 	char *temp_buffer = NULL;
 
