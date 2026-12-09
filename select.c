@@ -45,7 +45,7 @@ int main(int argc, char const *argv[])
 	int values_length;
 	char *temp;
 
-	char *order = " order by 1";
+	const char *order = " order by 1";
 	char *sql = NULL;
 	int order_length = strlen(order);
 	int where_length;
@@ -183,9 +183,9 @@ int main(int argc, char const *argv[])
 		{
 			for (i = 0; i < NUM_FIELDS; i++)
 			{
-				if (strlen(values[i] /* *(values + i) */) > 0)
+				if (strlen(*(values + i)) > 0)
 				{
-					if (strstr(values[i] /* *(values + i) */, "%") == NULL)
+					if (strstr(*(values + i), "%") == NULL)
 					{
 						// it's an equal statement
 						// the column name: strlen(fields[i].n)
@@ -227,9 +227,9 @@ int main(int argc, char const *argv[])
 			values_index = -1;
 			for (i = 0; i < NUM_FIELDS; i++)
 			{
-				if (strlen(values[i] /* *(values + i) */) > 0)
+				if (strlen(*(values + i)) > 0)
 				{
-					if (strstr(values[i] /* *(values + i) */, "%") == NULL)
+					if (strstr(*(values + i), "%") == NULL)
 					{
 						if (debug > 0) fprintf(stderr, "It's an equal statement.\n");
 						// the column name: strlen(fields[i].n)
@@ -283,9 +283,7 @@ int main(int argc, char const *argv[])
 			exit(EXIT_FAILURE);
 		}
 
-		i = mysql_stmt_prepare(stmt, sql, strlen(sql));
-		if (debug > 0) dprintf(2, "prepare result i=%d.\n", i);
-
+		(void) mysql_stmt_prepare(stmt, sql, strlen(sql));
 		if (mysql_stmt_errno(stmt) != 0)
 		{
 			fprintf(stderr, "%s\n", mysql_stmt_error(stmt));
@@ -310,12 +308,12 @@ int main(int argc, char const *argv[])
 			bind_params_length = 0;
 			for (i = 0; i < NUM_FIELDS; i++)
 			{
-				if (strlen(values[i] /* *(values + i) */) > 0)
+				if (strlen(*(values + i)) > 0)
 				{
 					if (debug > 0) fprintf(stderr, "Initialize the bind_params structure for %s.\n", fields[i].n);
 
-					if (debug > 0) fprintf(stderr, "Allocate bind_param_buffer memory for %s.\n", values[i] /* *(values + i) */);
-					bind_param_buffer = malloc(strlen(values[i] /* *(values + i) */) + 1);
+					if (debug > 0) fprintf(stderr, "Allocate bind_param_buffer memory for %s.\n", *(values + i));
+					bind_param_buffer = malloc(strlen(*(values + i)) + 1);
 					if (bind_param_buffer == NULL)
 					{
 						fprintf(stderr, "Failed to allocate bind_param_buffer memory.\n");
@@ -323,9 +321,9 @@ int main(int argc, char const *argv[])
 						fsync(2);
 						exit(EXIT_FAILURE);
 					}
-					strcpy(bind_param_buffer, values[i] /* *(values + i) */);
+					strcpy(bind_param_buffer, *(values + i));
 
-					if (debug > 0) fprintf(stderr, "Allocate bind_param_length memory for %ld.\n", strlen(values[i] /* *(values + i) */));
+					if (debug > 0) fprintf(stderr, "Allocate bind_param_length memory for %zu.\n", strlen(*(values + i)));
 					bind_param_length = malloc(sizeof(unsigned long int));
 					if (bind_param_length == NULL)
 					{
@@ -334,7 +332,7 @@ int main(int argc, char const *argv[])
 						fsync(2);
 						exit(EXIT_FAILURE);
 					}
-					*(bind_param_length) = strlen(values[i] /* *(values + i) */);
+					*(bind_param_length) = strlen(*(values + i));
 
 					if (debug > 0) fprintf(stderr, "Allocate bind_param_is_null memory for %d.\n", (*(bind_param_length) == 0) ? 1 : 0);
 					bind_param_is_null = malloc(sizeof(int));
@@ -459,7 +457,7 @@ int main(int argc, char const *argv[])
 			if (debug > 0) fprintf(stderr, "Initialize the bind_results structure for %s.\n", fields[i].n);
 			(bind_results + i)->buffer_type = fields[i].mst;
 			(bind_results + i)->buffer = *(bind_result_buffers + i); 
-			(bind_results + i)->buffer_length = 2001; 
+			(bind_results + i)->buffer_length = 2000; 
 			(bind_results + i)->length = (bind_result_lengths + i);
 			(bind_results + i)->is_null = (bind_result_is_nulls + i);
 			(bind_results + i)->error = (bind_result_errors + i);
@@ -498,6 +496,8 @@ int main(int argc, char const *argv[])
 			if (mysql_stmt_errno(stmt) != 0)
 			{
 				fprintf(stderr, "%s\n", mysql_stmt_error(stmt));
+				fflush(stderr);
+				fsync(2);
 				exit(EXIT_FAILURE);
 			}
 
@@ -515,7 +515,7 @@ int main(int argc, char const *argv[])
 				fprintf(stderr, "Failed to reallocate row memory.\n");
 				exit(EXIT_FAILURE);
 			}
-			if (row != temp)
+			if (temp != row)
 			{
 				free(temp);
 			}
@@ -553,13 +553,13 @@ int main(int argc, char const *argv[])
 			if (debug > 0) fprintf(stderr, "strlen(row)=%ld\n", strlen(row));
 			alt++;
 		}
-		if (debug > 0) dprintf(2, "strlen(row)=%ld, \"%s\"\n", strlen(row), row);
+		if (debug > 0) fprintf(stderr, "strlen(row)=%zu, \"%s\"\n", strlen(row), row);
 
 		// Now send the form.
 		temp_buffer = malloc(strlen(file_buffer) + 1);
 		if (temp_buffer == NULL) 
 		{
-			printf("Failed to allocate %ld bytes of memory for temp_buffer.\n", strlen(file_buffer) + 1);
+			printf("Failed to allocate %zu bytes of memory for temp_buffer.\n", strlen(file_buffer) + 1);
 			exit(EXIT_FAILURE);
 		}
 		strcpy(temp_buffer, file_buffer);
