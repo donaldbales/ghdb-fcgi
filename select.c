@@ -508,18 +508,14 @@ int main(int argc, char const *argv[])
 			}
 
 			row_length = strlen(row) + 700;
-			temp = row;
-			row = (char *)realloc(row, sizeof(char) * row_length);
+			row = realloc(row, sizeof(char) * row_length);
 			if (row == NULL)
 			{
 				fprintf(stderr, "Failed to reallocate row memory.\n");
+				fflush(stderr);
+				fsync(2);
 				exit(EXIT_FAILURE);
 			}
-			if (temp != row)
-			{
-				free(temp);
-			}
-			temp = NULL;
 			strcat(row, "\t\t\t<tr");
 			if (alt % 2 == 0)
 			{
@@ -560,6 +556,8 @@ int main(int argc, char const *argv[])
 		if (temp_buffer == NULL) 
 		{
 			printf("Failed to allocate %zu bytes of memory for temp_buffer.\n", strlen(file_buffer) + 1);
+			fflush(stderr);
+			fsync(2);
 			exit(EXIT_FAILURE);
 		}
 		strcpy(temp_buffer, file_buffer);
@@ -590,6 +588,8 @@ int main(int argc, char const *argv[])
 		if (mysql_stmt_errno(stmt) != 0)
 		{
 			fprintf(stderr, "%s\n", mysql_stmt_error(stmt));
+			fflush(stderr);
+			fsync(2);
 			exit(EXIT_FAILURE);
 		}
 		stmt = NULL;
